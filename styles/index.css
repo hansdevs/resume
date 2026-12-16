@@ -535,3 +535,5 @@
 .prow__cat { display: inline-flex; align-items: center; gap: 8px; }
 .prow__em { width: 12px; height: 12px; flex: none; display: block; }
 .prow__em--img { width: 16px; height: 16px; object-fit: contain; mix-blend-mode: screen; }
+.prow__em--rs { width: 28px; height: 16px; object-fit: cover; }
+.prow__cat--hot, .prow.is-on .prow__cat--hot { color: var(--accent); }

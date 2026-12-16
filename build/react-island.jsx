@@ -19,6 +19,9 @@ function CatEmblem({ kind }) {
   if (kind === 'usu') {
     return <img className="prow__em prow__em--img" src="images/usulogo.png" alt="" aria-hidden="true" />;
   }
+  if (kind === 'rustscript') {
+    return <img className="prow__em prow__em--rs" src="images/icon.png" alt="" aria-hidden="true" />;
+  }
   return null;
 }
 
@@ -184,7 +187,7 @@ function Projects() {
               >
                 <span className="prow__n">{String(i + 1).padStart(2, '0')}</span>
                 <span className="prow__name">{p.name}</span>
-                <span className="prow__cat">
+                <span className={'prow__cat' + (p.catAccent ? ' prow__cat--hot' : '')}>
                   {p.catIcon ? <CatEmblem kind={p.catIcon} /> : null}
                   {p.category}
                 </span>

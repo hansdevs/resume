@@ -113,9 +113,34 @@ window.PORTFOLIO = {
 
   projects: [
     {
+      slug: "rustscript",
+      logoArt: true,
+      category: "Recently updated",
+      catIcon: "rustscript",
+      catAccent: true,
+      active: true,
+      name: "RustScript",
+      year: 2026,
+      status: "award",
+      accent: "bronze",
+      badge: "HackUSU 2026 · 3rd Place",
+      org: "Front-End Language for Rust · v0.2",
+      date: "Feb 2026 – Present",
+      blurb:
+        "A small language for writing web pages with Rust behind them. You write the page in .rsx and the logic in plain Rust, and the build checks one against the other. Version 0.2 runs in the browser as WebAssembly, in a native window, or on a server next to axum. It began as a 24-hour HackUSU 2026 project that placed third.",
+      tech: ["Rust", "WebAssembly", "Compiler Design", "Language Design", "VS Code Extension"],
+      img: "images/icon.png",
+      alt: "RustScript",
+      links: [
+        { label: "Website", href: "https://hansdevs.github.io/rustscript/" },
+        { label: "Source", href: "https://github.com/hansdevs/rustscript/tree/main" },
+        { label: "Extension", href: "https://marketplace.visualstudio.com/items?itemName=Hansg123.rustscript" },
+      ],
+    },
+    {
       slug: "cordinova",
       category: "Startup",
-      active: true,
+      active: false,
       name: "Cordinova",
       year: 2026,
       status: "building",
@@ -129,30 +154,6 @@ window.PORTFOLIO = {
       links: [
         { label: "View Live", href: "https://cordinova.com/" },
         { label: "Read More", href: "https://cordinova.com/updates" },
-      ],
-    },
-    {
-      slug: "rustscript",
-      logoArt: true,
-      category: "Hack USU 2026",
-      catIcon: "usu",
-      active: false,
-      name: "RustScript",
-      year: 2026,
-      status: "award",
-      accent: "bronze",
-      badge: "HackUSU 2026 · 3rd Place",
-      org: "Turing-Complete Compiled Language",
-      date: "Feb 27–28, 2026",
-      blurb:
-        "A compiled language that turns one .rsx file into a self-contained web page. Python-like syntax, UI built into the language, no framework to install. One binary covers Windows, Linux, and macOS.",
-      tech: ["Rust", "Compiler Design", "Language Design", "VS Code Extension"],
-      img: "images/icon.png",
-      alt: "RustScript",
-      links: [
-        { label: "Website", href: "https://hansdevs.github.io/rustscript/" },
-        { label: "Source", href: "https://github.com/hansdevs/rustscript/tree/main" },
-        { label: "Extension", href: "https://marketplace.visualstudio.com/items?itemName=Hansg123.rustscript" },
       ],
     },
     {

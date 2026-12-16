@@ -30456,6 +30456,9 @@
     if (kind === "usu") {
       return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("img", { className: "prow__em prow__em--img", src: "images/usulogo.png", alt: "", "aria-hidden": "true" });
     }
+    if (kind === "rustscript") {
+      return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("img", { className: "prow__em prow__em--rs", src: "images/icon.png", alt: "", "aria-hidden": "true" });
+    }
     return null;
   }
   var RISE = {
@@ -30598,7 +30601,7 @@
             children: [
               /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "prow__n", children: String(i + 1).padStart(2, "0") }),
               /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "prow__name", children: p.name }),
-              /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("span", { className: "prow__cat", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("span", { className: "prow__cat" + (p.catAccent ? " prow__cat--hot" : ""), children: [
                 p.catIcon ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(CatEmblem, { kind: p.catIcon }) : null,
                 p.category
               ] }),
