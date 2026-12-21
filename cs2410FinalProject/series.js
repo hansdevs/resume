@@ -35,7 +35,6 @@ async function loadSeriesDetails() {
         </div>
     `;
 
-    // Populate credits
     if(credits && credits.cast) {
         credits.cast.slice(0,16).forEach(person => {
             const cCard = document.createElement('div');

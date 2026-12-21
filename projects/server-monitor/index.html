@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Two game servers in my basement that I only ever see through remote desktop. A small Windows agent runs every five minutes, reads the machine, and exits. A Cloudflare Worker stores each check-in, sends one email at the end of the day with an hour-by-hour log, and emails right away if a machine overheats or a server goes down. No dashboard and nothing to log in to.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Server Monitor · Hans Gamlien">
+<meta property="og:description" content="Two game servers in my basement that I only ever see through remote desktop. A small Windows agent runs every five minutes, reads the machine, and exits. A Cloudflare Worker stores each check-in, sends one email at the end of the day with an hour-by-hour log, and emails right away if a machine overheats or a server goes down. No dashboard and nothing to log in to.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://hansgamlien.dev/projects/server-monitor/">
+<meta property="og:image" content="https://hansgamlien.dev/images/server-monitor.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Server Monitor · Hans Gamlien">
+<meta name="twitter:description" content="Two game servers in my basement that I only ever see through remote desktop. A small Windows agent runs every five minutes, reads the machine, and exits. A Cloudflare Worker stores each check-in, sends one email at the end of the day with an hour-by-hour log, and emails right away if a machine overheats or a server goes down. No dashboard and nothing to log in to.">
+<meta name="twitter:image" content="https://hansgamlien.dev/images/server-monitor.png">
+<link rel="canonical" href="https://hansgamlien.dev/projects/server-monitor/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ctext x='32' y='45' font-family='Helvetica,Arial,sans-serif' font-weight='600' font-size='32' fill='%23fff' text-anchor='middle'%3EHG%3C/text%3E%3C/svg%3E">
+<title>Server Monitor · Hans Gamlien</title>
+<link rel="preload" href="../../fonts/roboto-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../styles/base.css">
+<link rel="stylesheet" href="../../styles/index.css">
+<link rel="stylesheet" href="../../styles/project.css">
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="nav__inner">
+    <a href="../../" class="nav__mark">hg</a>
+    <button class="nav__burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav__links" id="nav-links">
+      <a href="../../#summary">Summary</a>
+      <a href="../../#setup">Setup</a>
+      <a href="../../#experience">Experience</a>
+      <a href="../../#projects" class="active">Projects</a>
+      <a href="../../#github">GitHub</a>
+      <a href="../../#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+<script src="../../scripts/nav.js"></script>
+
+<main class="doc">
+
+  <header class="head">
+    <div class="head__row">
+      <p class="caps head__label">Readme<a href="https://github.com/hansdevs/server-monitor" target="_blank" rel="noopener">hansdevs/server-monitor</a></p>
+      <a class="caps head__src" href="https://github.com/hansdevs/server-monitor" target="_blank" rel="noopener">View source</a>
+    </div>
+    <h1>Server Monitor</h1>
+  </header>
+
+  <section class="row row--intro">
+    <nav class="row__side toc" aria-label="Contents">
+      <p class="caps">Contents</p>
+      <ol>
+          <li><a href="#what-i-wanted"><span>01</span>What I wanted</a></li>
+          <li><a href="#the-look"><span>02</span>The look</a></li>
+          <li><a href="#the-emails"><span>03</span>The emails</a></li>
+          <li><a href="#built-for-two-machines"><span>04</span>Built for two machines</a></li>
+          <li><a href="#set-up"><span>05</span>Set up</a></li>
+          <li><a href="#demo"><span>06</span>Demo</a></li>
+          <li><a href="#screenshots"><span>07</span>Screenshots</a></li>
+          <li><a href="#how-it-works"><span>08</span>How it works</a></li>
+          <li><a href="#how-it-got-here"><span>09</span>How it got here</a></li>
+          <li><a href="#changing-it"><span>10</span>Changing it</a></li>
+          <li><a href="#notes"><span>11</span>Notes</a></li>
+          <li><a href="#license"><span>12</span>License</a></li>
+      </ol>
+    </nav>
+    <div class="row__main prose">
+<p class="prose__lede">I have two game servers in my basement that I only ever see through remote desktop. I built this because I wanted one email at the end of each day that says what each machine did, hour by hour, and an email straight away if one overheats or a server goes down. I did not want anything heavy running on them all day, and I did not want another website to log in to.</p>
+<figure class="shots shots--2">
+<a class="shot" href="screenshots/report.png" target="_blank" rel="noopener"><img src="screenshots/report.png" alt="The daily email after an ordinary day: a section per machine with a photo, the day's numbers, a 24-hour grid, the ports and an energy estimate" width="1321" height="3246" loading="lazy"></a>
+<a class="shot" href="screenshots/report-trouble.png" target="_blank" rel="noopener"><img src="screenshots/report-trouble.png" alt="The daily email after a day when one machine overheated and then stopped checking in" width="1321" height="3246" loading="lazy"></a>
+</figure>
+<p>An ordinary day and a bad one. Every picture on this page is drawn by the demo from made-up readings.</p>
+    </div>
+  </section>
+
+    <section class="row" id="what-i-wanted">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M1.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>What I wanted</h2>
+      </header>
+      <div class="row__main prose">
+<ul>
+<li>One email a day with an hour-by-hour log of each machine.</li>
+<li>An email right away for overheating, a crash, a bad restart or a server that stops.</li>
+<li>Nothing left running on the machines between checks.</li>
+<li>It keeps working after a restart, before anyone logs in.</li>
+<li>No dashboard and nothing to browse.</li>
+</ul>
+      </div>
+    </section>
+
+    <section class="row" id="the-look">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M1.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>The look</h2>
+      </header>
+      <div class="row__main prose">
+<p>The emails borrow from <a href="https://nothing.tech" target="_blank" rel="noopener">Nothing</a>: black, white and one red, a serif headline, small spaced capitals for labels and a grid of plain numbers. The headline says what kind of day it was, so the subject line alone is usually enough. An alert is one sentence. This project has no connection to Nothing.</p>
+<figure class="shots shots--1" style="--w:70%">
+<a class="shot" href="screenshots/alert.png" target="_blank" rel="noopener"><img src="screenshots/alert.png" alt="An alert email: one sentence saying a machine has not checked in for 30 minutes" width="1311" height="300" loading="lazy"></a>
+</figure>
+      </div>
+    </section>
+
+    <section class="row" id="the-emails">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M1.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>The emails</h2>
+      </header>
+      <div class="row__main prose">
+<ul>
+<li>Each machine gets a photo, its model, online or silent, and the day&#39;s peak and average CPU temperature, load, memory, free disk and peak players.</li>
+<li>The grid has one cell per hour. Cells get lighter as the value rises, and red means at or over the temperature limit.</li>
+<li>A port is &quot;In use&quot; when a program listens on it. It then names the folder that server runs from and shows how often it was reachable from the internet. An empty port is &quot;Not in use&quot; and is not a failure.</li>
+<li>Energy is estimated per machine: average watts, then kWh and cost for the day, the month so far and a full month.</li>
+<li>&quot;What happened&quot; lists the day&#39;s alerts, recoveries and restarts.</li>
+<li>The same day is attached as a text file, one row per hour:</li>
+</ul>
+<pre><code>Hour   CPU max  CPU avg  Load   RAM  Java  Java GB  Players  Busiest program
+08:00     65 C     63 C   46%   71%     2      4.5       11  java 37%
+09:00     67 C     65 C   63%   72%     2      4.5       15  java 51%
+10:00     68 C     65 C   67%   72%     2      4.5       13  java 53%</code></pre>
+<p>An email goes out right away when:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Sent after</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CPU at or above the temperature limit</td>
+<td>the check-in that reads it; again every hour while hot</td>
+</tr>
+<tr>
+<td>A watched program crashes or hangs</td>
+<td>the next check-in</td>
+</tr>
+<tr>
+<td>Windows restarts without a clean shutdown</td>
+<td>the first check-in after boot</td>
+</tr>
+<tr>
+<td>A server port stops listening on the machine</td>
+<td>2 check-ins in a row</td>
+</tr>
+<tr>
+<td>A watched program is no longer running</td>
+<td>2 check-ins in a row</td>
+</tr>
+<tr>
+<td>A game port cannot be reached from the internet</td>
+<td>2 checks in a row</td>
+</tr>
+<tr>
+<td>A machine stops checking in</td>
+<td>30 minutes</td>
+</tr>
+<tr>
+<td>A machine checks in without a CPU temperature</td>
+<td>3 check-ins in a row</td>
+</tr>
+</tbody></table></div>
+<p>All of these except crashes and restarts send one more email when they clear. Clean restarts and crashes of other programs go in the daily report only.</p>
+<figure class="shots shots--1" style="--w:42%">
+<a class="shot" href="screenshots/report-first-day.png" target="_blank" rel="noopener"><img src="screenshots/report-first-day.png" alt="The daily email before any agent is installed: each machine says no check-ins yet" width="1321" height="1866" loading="lazy"></a>
+</figure>
+<p>A machine that has never checked in gets a short section that says so.</p>
+      </div>
+    </section>
+
+    <section class="row" id="built-for-two-machines">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M1.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>Built for two machines</h2>
+      </header>
+      <div class="row__main prose">
+<p>It has only been run on the setup below, so treat it as a starting point for anything else. Fork it: the machines, ports, limits and name are settings, and the look of the email is one file.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Used here</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Machine 1</td>
+<td>Lenovo ThinkServer TS140, Xeon E3-1226 v3, 16 GB, Windows 10</td>
+</tr>
+<tr>
+<td>Machine 2</td>
+<td>Dell Inspiron 3880, Core i5-10400F, 16 GB, Windows 11</td>
+</tr>
+<tr>
+<td>Servers</td>
+<td>Minecraft (Java edition) and Terraria</td>
+</tr>
+<tr>
+<td>Receiving side</td>
+<td>Cloudflare Workers and D1, free plan</td>
+</tr>
+<tr>
+<td>Email</td>
+<td>Resend, free plan</td>
+</tr>
+<tr>
+<td>Built on</td>
+<td>Fedora Linux 44 with Node 24 and the .NET 10 SDK</td>
+</tr>
+</tbody></table></div>
+<p>What is tied to this setup:</p>
+<ul>
+<li>The agent is for Windows only.</li>
+<li>CPU temperature comes from LibreHardwareMonitor through the PawnIO driver, which the installer adds.</li>
+<li>A port is checked with a Minecraft (Java edition) status ping or a plain TCP connect. UDP servers such as Minecraft Bedrock are not checked.</li>
+<li>The memory line counts <code>java</code> processes.</li>
+<li>The report goes out at 23:58 New York time.</li>
+<li>The setup zip picks the machine by finding its name in the computer&#39;s maker or model, which suits <code>lenovo</code> and <code>dell</code>. With other names it asks.</li>
+<li>Email goes out through Resend.</li>
+</ul>
+      </div>
+    </section>
+
+    <section class="row" id="set-up">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M1.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>Set up</h2>
+      </header>
+      <div class="row__main prose">
+<p>Needs a Cloudflare account with a domain on it, a Resend account that can send from that domain, Node, the .NET 10 SDK and <code>zip</code>.</p>
+<pre data-lang="sh"><code>cd worker &amp;&amp; npm install
+cp wrangler.example.jsonc wrangler.jsonc
+npx wrangler login
+cd .. &amp;&amp; ./deploy.sh --test-mail</code></pre>
+<p>Put your domain, public address and machines in <code>wrangler.jsonc</code> before the last line. <code>deploy.sh</code> creates the database and a token per machine, asks for the Resend key and your email address, builds the agent, deploys, and sends a test report. It is safe to run again.</p>
+<pre data-lang="sh"><code>./bundle.sh</code></pre>
+<p>Makes <code>dist/server-monitor-setup.zip</code>. Copy it to a machine, extract it and double-click <code>Install</code>. Task Scheduler then starts the agent every 5 minutes as SYSTEM, logged in or not. The zip holds every machine&#39;s token, so delete it from the machine afterwards.</p>
+<p><code>.secrets/install-lines.txt</code> has a line per machine that does the same from an administrator Command Prompt. More in <code>agent/README.md</code> and <code>docs/DEPLOY.md</code>.</p>
+      </div>
+    </section>
+
+    <section class="row" id="demo">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M1.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>Demo</h2>
+      </header>
+      <div class="row__main prose">
+<pre data-lang="sh"><code>cd worker &amp;&amp; npm install
+cp .dev.vars.example .dev.vars
+npm run db:local
+npm run dev</code></pre>
+<p>Runs the Worker on your own computer with a local database and the example settings. Nothing is deployed and no email is sent. In another terminal:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>npm run seed</code></td>
+<td>loads 24 hours of made-up readings</td>
+</tr>
+<tr>
+<td><code>node test/preview-states.mjs fresh</code></td>
+<td>a first day: nothing installed yet, ports unreachable</td>
+</tr>
+<tr>
+<td><code>node test/preview-states.mjs trouble</code></td>
+<td>one machine overheated and then went silent</td>
+</tr>
+<tr>
+<td><code>npm test</code></td>
+<td>runs the alert scenarios; wipes the local database first</td>
+</tr>
+</tbody></table></div>
+<p>Then open <a href="http://localhost:8787/api/dev/report" target="_blank" rel="noopener">http://localhost:8787/api/dev/report</a> for the daily email, <code>/api/dev/report.txt</code> for the text log and <code>/api/dev/alert</code> for an alert email.</p>
+      </div>
+    </section>
+
+    <section class="row" id="screenshots">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M1.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>Screenshots</h2>
+      </header>
+      <div class="row__main prose">
+<pre data-lang="sh"><code>npm run dev -- --var NAME:&quot;ATL Server Monitor&quot;
+test/shots.sh</code></pre>
+<p>Run in <code>worker/</code>, the second line in another terminal. Draws each made-up day in headless Chrome and saves it to <code>screenshots/</code>. The pictures on this page were made this way. Needs Chrome or Chromium, and ImageMagick.</p>
+      </div>
+    </section>
+
+    <section class="row" id="how-it-works">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M1.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>How it works</h2>
+      </header>
+      <div class="row__main prose">
+<p>Nothing stays running on the machines. Every 5 minutes Task Scheduler starts the agent, which reads the machine, posts a few kilobytes of JSON and exits. Here a run takes 1.5 to 2 seconds and peaks at 52 to 67 MB. The Worker stores each check-in, checks the game ports from the internet, sends the alerts and builds the daily email.</p>
+<pre><code>agent/                    the Windows program (C#, .NET 10, one self-contained exe)
+  Program.cs              one check-in: read, post, log
+  Sensors.cs              temperatures, load and fans from LibreHardwareMonitor
+  Native.cs               memory, disks, listening ports, processes
+  WinEvents.cs            crashes, hangs and restarts from the Windows event log
+  LocalLog.cs             the daily text file on the machine, and the status window
+  install.ps1             driver, files, scheduled task, shortcuts
+  build.sh                builds the exe and the files the machines get
+  setup.cmd               the Install file in the setup zip
+  install.cmd             the same install, downloaded from the Worker
+worker/                   the Cloudflare Worker
+  src/index.js            addresses, tokens, the two timers
+  src/alerts.js           when an alert fires and when it clears
+  src/report.js           the daily email, the alert email, the text log
+  src/mcping.js           the Minecraft status ping and the TCP check
+  src/mail.js             sends through Resend
+  src/db.js, schema.sql   the D1 tables
+  img-src/make-images.py  cuts the machine photos out for the email
+  test/                   made-up days, alert scenarios, shots.sh
+docs/                     DESIGN.md, DEPLOY.md and SETTINGS.md
+screenshots/              pictures used on this page
+deploy.sh, bundle.sh      deploy the Worker, make the setup zip</code></pre>
+<p>Every address answers &quot;not found&quot; without a machine&#39;s token, so there is nothing to browse. Pictures travel inside the email. Nothing reads incoming mail; a reply goes to the address the report was sent to.</p>
+<p><code>docs/DESIGN.md</code> has the alert rules, the database tables and the check-in format.</p>
+      </div>
+    </section>
+
+    <section class="row" id="how-it-got-here">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M1.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>How it got here</h2>
+      </header>
+      <div class="row__main prose">
+<ul>
+<li>The first idea was to open HWMonitor every so often and read it. A small program that reads the sensors itself and exits was lighter, so that became the agent.</li>
+<li>An early version had a status page. I took it out: the email was enough, and it is one less thing open to the internet.</li>
+<li>Empty port slots used to show as &quot;0% reachable&quot; in red. A port is now only judged while a server is listening on it.</li>
+<li>I was curious what the two machines cost to run, so the report estimates energy from the CPU&#39;s own power reading.</li>
+</ul>
+      </div>
+    </section>
+
+    <section class="row" id="changing-it">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>Changing it</h2>
+      </header>
+      <div class="row__main prose">
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>To change</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Machines, ports, limits, report time, the name on the emails</td>
+<td><code>worker/wrangler.jsonc</code>. Every setting is in <code>docs/SETTINGS.md</code></td>
+</tr>
+<tr>
+<td>The look of the emails</td>
+<td><code>worker/src/report.js</code>. Colours and fonts are the constants above <code>grey</code>; <code>machineSection</code> draws one machine and <code>shell</code> the frame</td>
+</tr>
+<tr>
+<td>When an alert fires</td>
+<td><code>worker/src/alerts.js</code>. <code>evaluateSample</code> runs on every check-in and <code>runChecks</code> every 5 minutes</td>
+</tr>
+<tr>
+<td>How a port is checked</td>
+<td><code>checkPort</code> in <code>worker/src/mcping.js</code></td>
+</tr>
+<tr>
+<td>Who delivers the email</td>
+<td><code>sendMail</code> in <code>worker/src/mail.js</code></td>
+</tr>
+<tr>
+<td>What the agent reads</td>
+<td><code>agent/Sensors.cs</code>, <code>agent/Native.cs</code> and <code>agent/WinEvents.cs</code>. A new field needs no database change</td>
+</tr>
+<tr>
+<td>The name and icon on Windows</td>
+<td>&quot;ATL Server Monitor&quot; in the <code>agent/</code> files; <code>agent/make-icon.py</code> draws the icon</td>
+</tr>
+</tbody></table></div>
+<p>The demo reloads when a Worker file is saved. <code>npm test</code> runs 49 checks against it.</p>
+<p>Your own settings and secrets stay out of git:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>worker/wrangler.jsonc</code></td>
+<td>your domain, public address, machines, ports, database id</td>
+</tr>
+<tr>
+<td><code>.secrets/</code></td>
+<td>machine tokens, the Resend key, the install lines</td>
+</tr>
+<tr>
+<td><code>dist/</code></td>
+<td>the setup zip, which holds the machine tokens</td>
+</tr>
+<tr>
+<td><code>worker/img-src/*</code>, <code>worker/public/img/</code></td>
+<td>your machine photos and the pictures made from them</td>
+</tr>
+<tr>
+<td><code>worker/.dev.vars</code></td>
+<td>local test tokens</td>
+</tr>
+</tbody></table></div>
+<p>The tracked sources use <code>monitor.example.com</code>. <code>agent/build.sh</code> writes your own address into the copies the machines get.</p>
+      </div>
+    </section>
+
+    <section class="row" id="notes">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>Notes</h2>
+      </header>
+      <div class="row__main prose">
+<ul>
+<li>The setup zip and the agent have run on both machines, under Windows 10 and Windows 11. The Command Prompt install line has not been run on a real machine yet.</li>
+<li>The folder name beside a port has only been seen working on Windows 11, where a server was running.</li>
+<li>Energy is an estimate: the CPU&#39;s own power reading plus a fixed allowance for the rest of the machine. To tighten it, measure a machine at the wall while it idles and set <code>restWatts</code> to that minus the CPU watts in the text log.</li>
+<li>A server that stops raises one alert when its port closes. A Minecraft server that stops itself leaves no crash event in Windows, so the port is the only sign.</li>
+<li>The exe is not code-signed.</li>
+</ul>
+      </div>
+    </section>
+
+    <section class="row" id="license">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>License</h2>
+      </header>
+      <div class="row__main prose">
+<p>Free for personal and other noncommercial use, forks included, under the <a href="https://github.com/hansdevs/server-monitor/blob/HEAD/LICENSE.md" target="_blank" rel="noopener">PolyForm Noncommercial License 1.0.0</a>. Commercial use needs permission.</p>
+<p>The agent uses LibreHardwareMonitorLib (MPL-2.0). The installer downloads the PawnIO driver from its own project. The product photos and the Windows logo in the screenshots belong to Lenovo, Dell and Microsoft; the photo files are not in this repository.</p>
+      </div>
+    </section>
+
+</main>
+
+<footer class="foot">
+  <div class="doc foot__inner">
+    <span>© 2026 Hans Gamlien</span>
+    <span class="foot__social" id="foot-social"><a class="sicon" href="https://github.com/hansdevs" target="_blank" rel="noopener" aria-label="GitHub"><svg class="sicon__svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.37.5 0 5.78 0 12.29c0 5.21 3.44 9.63 8.2 11.19.6.11.82-.25.82-.56 0-.28-.01-1.02-.02-2-3.34.71-4.04-1.58-4.04-1.58-.55-1.38-1.34-1.75-1.34-1.75-1.09-.73.08-.72.08-.72 1.2.08 1.84 1.21 1.84 1.21 1.07 1.8 2.81 1.28 3.5.98.11-.76.42-1.28.76-1.58-2.67-.3-5.47-1.31-5.47-5.83 0-1.29.47-2.34 1.24-3.17-.12-.3-.54-1.52.12-3.16 0 0 1.01-.32 3.3 1.21a11.6 11.6 0 0 1 3-.4c1.02 0 2.05.13 3 .4 2.28-1.53 3.29-1.21 3.29-1.21.66 1.64.24 2.86.12 3.16.77.83 1.23 1.88 1.23 3.17 0 4.53-2.81 5.53-5.49 5.82.43.37.81 1.1.81 2.22 0 1.6-.01 2.9-.01 3.29 0 .31.21.68.83.56A12.02 12.02 0 0 0 24 12.29C24 5.78 18.63.5 12 .5z"/></svg></a><a class="sicon" href="https://www.linkedin.com/in/hans-gamlien-59ab1a265" target="_blank" rel="noopener" aria-label="LinkedIn"><svg class="sicon__svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a></span>
+    <span>Logan, Utah</span>
+  </div>
+</footer>
+
+</body>
+</html>

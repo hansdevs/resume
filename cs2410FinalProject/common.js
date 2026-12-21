@@ -28,7 +28,6 @@ function createCard(item, type) {
       </div>
     `;
 
-    // On click go to detail page
     if(type === 'movie') {
         card.onclick = () => window.location.href = `movie.html?id=${item.id}`;
     } else if(type === 'tv') {

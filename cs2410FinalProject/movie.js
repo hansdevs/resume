@@ -33,7 +33,6 @@ async function loadMovieDetails() {
         </div>
     `;
 
-    // Populate image gallery
     if(images && images.posters) {
         let posters = images.posters.slice(0,10);
         if (posters.length < 3) {
@@ -46,7 +45,6 @@ async function loadMovieDetails() {
         });
     }
 
-    // Populate credits
     if(credits && credits.cast) {
         credits.cast.slice(0,16).forEach(person => {
             const cCard = document.createElement('div');

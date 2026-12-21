@@ -236,7 +236,7 @@
     function update() {
       var y = window.scrollY + 90;
       var active = -1;
-      secs.forEach(function (s, i) { if (s && s.offsetTop <= y) active = i; });
+      secs.forEach(function (s, i) { if (s && !s.hidden && s.offsetTop <= y) active = i; });
       links.forEach(function (a, i) { a.classList.toggle("active", i === active); });
     }
     window.addEventListener("scroll", update, { passive: true });

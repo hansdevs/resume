@@ -228,9 +228,11 @@ async function handleContact(request, env) {
     return json({ error: "invalid json" }, 400);
   }
 
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "invalid json" }, 400);
+
   if (clean(body.company, 80)) return json({ ok: true }, 200);
 
-  const name = clean(body.name, MAX.name);
+  const name = clean(body.name, MAX.name).replace(/\s+/g, " ");
   const email = clean(body.email, MAX.email);
   const message = clean(body.message, MAX.message);
 

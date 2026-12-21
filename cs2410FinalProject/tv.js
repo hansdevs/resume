@@ -19,7 +19,6 @@ async function loadTV(page=1) {
         res = await tvPopular(page);
     }
 
-    // Filter out adult tv if any field is present - saving you Dr.Mano and TA from scaring things, lmao
     const safeTV = res.results.filter(t => !t.adult);
 
     tvResults.innerHTML = "";

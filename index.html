@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Hans Gamlien. Computer Science senior at Utah State University and co-founder of Cordinova. I build web apps with React, Next.js, and TypeScript. Open to freelance work.">
+<meta name="description" content="Hans Gamlien. Application Developer at R. R. Donnelley and M.S. Computer Science student at Utah State University. I build web apps with React, Next.js, and TypeScript. Open to freelance work.">
 <meta name="theme-color" content="#000000">
 <meta property="og:title" content="Hans Gamlien · Full-Stack Engineer">
-<meta property="og:description" content="Computer Science senior at Utah State University. Co-founder of Cordinova. I build web apps, native tools, and once a compiler.">
+<meta property="og:description" content="Application Developer at R. R. Donnelley and M.S. Computer Science student at Utah State University. I build web apps, native tools, and once a compiler.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hansgamlien.dev/">
 <meta property="og:image" content="https://hansgamlien.dev/images/og.png">
@@ -14,7 +14,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Hans Gamlien · Full-Stack Engineer">
-<meta name="twitter:description" content="Computer Science senior at Utah State University. Co-founder of Cordinova. I build web apps, native tools, and once a compiler.">
+<meta name="twitter:description" content="Application Developer at R. R. Donnelley and M.S. Computer Science student at Utah State University. I build web apps, native tools, and once a compiler.">
 <meta name="twitter:image" content="https://hansgamlien.dev/images/og.png">
 <link rel="canonical" href="https://hansgamlien.dev/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ctext x='32' y='45' font-family='Helvetica,Arial,sans-serif' font-weight='600' font-size='32' fill='%23fff' text-anchor='middle'%3EHG%3C/text%3E%3C/svg%3E">
@@ -30,7 +30,10 @@
 <nav class="nav" id="nav">
   <div class="nav__inner">
     <a href="#top" class="nav__mark">hg</a>
-    <div class="nav__links">
+    <button class="nav__burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav__links" id="nav-links">
       <a href="#summary">Summary</a>
       <a href="#setup">Setup</a>
       <a href="#experience">Experience</a>
@@ -40,6 +43,7 @@
     </div>
   </div>
 </nav>
+<script src="scripts/nav.js"></script>
 
 <main id="top">
 

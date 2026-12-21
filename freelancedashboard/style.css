@@ -20,10 +20,10 @@
   --category-mobile-development: #4caf50;
   --category-content-writing: #795548;
   --category-ui-ux-design: #e91e63;
-  --type-full-time: #4caf50; /* Green */
-  --type-contract: #ff9800; /* Orange */
-  --type-part-time: #9c27b0; /* Purple */
-  --type-project-based: #e91e63; /* Pink */
+  --type-full-time: #4caf50;
+  --type-contract: #ff9800;
+  --type-part-time: #9c27b0;
+  --type-project-based: #e91e63;
 }
 
 body {

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node build/dev.mjs",
     "build": "node build/build.mjs",
+    "readmes": "node build/readme-pages.mjs",
     "dev:static": "node build/dev-static.mjs"
   },
   "dependencies": {
@@ -22,6 +23,7 @@
     "zustand": "^5.0.9"
   },
   "devDependencies": {
-    "esbuild": "^0.25.0"
+    "esbuild": "^0.25.0",
+    "marked": "^18.4.2"
   }
 }

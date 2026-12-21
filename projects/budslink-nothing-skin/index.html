@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A recreation of the Nothing X app as a skin for the BudsLink Flatpak, written in JavaScript. I wanted my headphones to feel like they belong with my laptop, as if the two were parts of one ecosystem. It swaps the app's interface files through a GLib resource overlay, so nothing inside the Flatpak is changed and one script puts it back to stock. Light and dark follow the system, and Nothing devices get their own equalizer, controls, and settings pages.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="BudsLink Nothing skin · Hans Gamlien">
+<meta property="og:description" content="A recreation of the Nothing X app as a skin for the BudsLink Flatpak, written in JavaScript. I wanted my headphones to feel like they belong with my laptop, as if the two were parts of one ecosystem. It swaps the app's interface files through a GLib resource overlay, so nothing inside the Flatpak is changed and one script puts it back to stock. Light and dark follow the system, and Nothing devices get their own equalizer, controls, and settings pages.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://hansgamlien.dev/projects/budslink-nothing-skin/">
+<meta property="og:image" content="https://hansgamlien.dev/images/budslink-nothing-skin.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BudsLink Nothing skin · Hans Gamlien">
+<meta name="twitter:description" content="A recreation of the Nothing X app as a skin for the BudsLink Flatpak, written in JavaScript. I wanted my headphones to feel like they belong with my laptop, as if the two were parts of one ecosystem. It swaps the app's interface files through a GLib resource overlay, so nothing inside the Flatpak is changed and one script puts it back to stock. Light and dark follow the system, and Nothing devices get their own equalizer, controls, and settings pages.">
+<meta name="twitter:image" content="https://hansgamlien.dev/images/budslink-nothing-skin.png">
+<link rel="canonical" href="https://hansgamlien.dev/projects/budslink-nothing-skin/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ctext x='32' y='45' font-family='Helvetica,Arial,sans-serif' font-weight='600' font-size='32' fill='%23fff' text-anchor='middle'%3EHG%3C/text%3E%3C/svg%3E">
+<title>BudsLink Nothing skin · Hans Gamlien</title>
+<link rel="preload" href="../../fonts/roboto-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../styles/base.css">
+<link rel="stylesheet" href="../../styles/index.css">
+<link rel="stylesheet" href="../../styles/project.css">
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="nav__inner">
+    <a href="../../" class="nav__mark">hg</a>
+    <button class="nav__burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav__links" id="nav-links">
+      <a href="../../#summary">Summary</a>
+      <a href="../../#setup">Setup</a>
+      <a href="../../#experience">Experience</a>
+      <a href="../../#projects" class="active">Projects</a>
+      <a href="../../#github">GitHub</a>
+      <a href="../../#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+<script src="../../scripts/nav.js"></script>
+
+<main class="doc">
+
+  <header class="head">
+    <div class="head__row">
+      <p class="caps head__label">Readme<a href="https://github.com/hansdevs/BudsLink-Nothing-skin" target="_blank" rel="noopener">hansdevs/BudsLink-Nothing-skin</a></p>
+      <a class="caps head__src" href="https://github.com/hansdevs/BudsLink-Nothing-skin" target="_blank" rel="noopener">View source</a>
+    </div>
+    <h1>BudsLink Nothing skin</h1>
+  </header>
+
+  <section class="row row--intro">
+    <nav class="row__side toc" aria-label="Contents">
+      <p class="caps">Contents</p>
+      <ol>
+          <li><a href="#built-for-one-machine"><span>01</span>Built for one machine</a></li>
+          <li><a href="#pages"><span>02</span>Pages</a></li>
+          <li><a href="#install"><span>03</span>Install</a></li>
+          <li><a href="#demo"><span>04</span>Demo</a></li>
+          <li><a href="#screenshots"><span>05</span>Screenshots</a></li>
+          <li><a href="#how-it-works"><span>06</span>How it works</a></li>
+          <li><a href="#adding-a-photo"><span>07</span>Adding a photo</a></li>
+          <li><a href="#notes"><span>08</span>Notes</a></li>
+          <li><a href="#license"><span>09</span>License</a></li>
+      </ol>
+    </nav>
+    <div class="row__main prose">
+<p class="prose__lede">A skin for the <a href="https://github.com/maniacx/BudsLink" target="_blank" rel="noopener">BudsLink</a> Flatpak that makes it look like the Nothing X app. Light and dark follow the system.</p>
+<p>The interface is a recreation of Nothing X, Nothing&#39;s own phone app, written in JavaScript on top of BudsLink. I wanted my headphones to feel like they belong with my laptop, as if the two were parts of one ecosystem. This project has no connection to Nothing.</p>
+<figure class="shots shots--2">
+<a class="shot" href="screenshots/window-light.png" target="_blank" rel="noopener"><img src="screenshots/window-light.png" alt="The skinned app in light mode, headphones not connected" width="778" height="1485" loading="lazy"></a>
+<a class="shot" href="screenshots/window-dark.png" target="_blank" rel="noopener"><img src="screenshots/window-dark.png" alt="The skinned app in dark mode, headphones not connected" width="778" height="1485" loading="lazy"></a>
+</figure>
+    </div>
+  </section>
+
+    <section class="row" id="built-for-one-machine">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M1.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>Built for one machine</h2>
+      </header>
+      <div class="row__main prose">
+<p>I made this for my own laptop and headphones. It has only been run on the setup below, and two of its files are edited copies of files from one BudsLink release, so treat it as a starting point for anything else.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Used here</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Laptop</td>
+<td>Framework 13 Pro, AMD Ryzen AI 9 HX 370</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>Built-in 2880x1920 panel at 170 %, or two 1080p monitors at 100 %</td>
+</tr>
+<tr>
+<td>System</td>
+<td>Fedora Linux 44, KDE Plasma Desktop Edition</td>
+</tr>
+<tr>
+<td>Desktop</td>
+<td>Plasma 6.8.4 on Wayland</td>
+</tr>
+<tr>
+<td>BudsLink</td>
+<td>0.2.2 from Flathub, on the GNOME Platform 50 runtime</td>
+</tr>
+<tr>
+<td>Devices</td>
+<td>Nothing Headphone (1), AirPods Max, AirPods Pro</td>
+</tr>
+</tbody></table></div>
+<figure class="shots shots--2">
+<a class="shot" href="screenshots/desktop-light.jpg" target="_blank" rel="noopener"><img src="screenshots/desktop-light.jpg" alt="Whole desktop in light mode with the app open" width="2876" height="1916" loading="lazy"></a>
+<a class="shot" href="screenshots/desktop-dark.jpg" target="_blank" rel="noopener"><img src="screenshots/desktop-dark.jpg" alt="Whole desktop in dark mode with the app open" width="2873" height="1914" loading="lazy"></a>
+</figure>
+<p>The panel, its icons and the wallpaper in these two screenshots are my own Plasma theme. They are not in this repository, and the skin does not need them.</p>
+<p>What is tied to this setup:</p>
+<ul>
+<li><code>overlay/js/app.js</code> and <code>overlay/js/lib/themeManager.js</code> replace files from BudsLink 0.2.2. Another release may not start with them. <code>install.sh</code> prints a note when the installed version differs.</li>
+<li>Only Nothing Headphone (1), AirPods Max and AirPods Pro have a product photo. Every other device shows its icon.</li>
+<li>The Nothing pages were built around Headphone (1). Nothing earbuds get the same pages and have not been tried.</li>
+<li>Titles use the bundled Roboto Serif. Other text uses the system&#39;s GTK font, so spacing can differ on another desktop.</li>
+<li><code>tools/shot.sh</code> needs <code>kwin_wayland</code>, which comes with Plasma.</li>
+</ul>
+      </div>
+    </section>
+
+    <section class="row" id="pages">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M1.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>Pages</h2>
+      </header>
+      <div class="row__main prose">
+<figure class="shots shots--4">
+<a class="shot" href="screenshots/home-dark.png" target="_blank" rel="noopener"><img src="screenshots/home-dark.png" alt="Home page, dark" width="768" height="1880" loading="lazy"></a>
+<a class="shot" href="screenshots/equalizer-dark.png" target="_blank" rel="noopener"><img src="screenshots/equalizer-dark.png" alt="Equalizer, dark" width="768" height="1880" loading="lazy"></a>
+<a class="shot" href="screenshots/controls-dark.png" target="_blank" rel="noopener"><img src="screenshots/controls-dark.png" alt="Controls, dark" width="768" height="1880" loading="lazy"></a>
+<a class="shot" href="screenshots/settings-dark.png" target="_blank" rel="noopener"><img src="screenshots/settings-dark.png" alt="Device settings, dark" width="768" height="1880" loading="lazy"></a>
+<a class="shot" href="screenshots/home-light.png" target="_blank" rel="noopener"><img src="screenshots/home-light.png" alt="Home page, light" width="768" height="1880" loading="lazy"></a>
+<a class="shot" href="screenshots/equalizer-light.png" target="_blank" rel="noopener"><img src="screenshots/equalizer-light.png" alt="Equalizer, light" width="768" height="1880" loading="lazy"></a>
+<a class="shot" href="screenshots/controls-light.png" target="_blank" rel="noopener"><img src="screenshots/controls-light.png" alt="Controls, light" width="768" height="1880" loading="lazy"></a>
+<a class="shot" href="screenshots/settings-light.png" target="_blank" rel="noopener"><img src="screenshots/settings-light.png" alt="Device settings, light" width="768" height="1880" loading="lazy"></a>
+</figure>
+<p>Home, Equalizer, Controls and Device settings, in dark and light. These eight pictures come from the demo, which uses made-up device data. The screenshots above them are the real app.</p>
+<ul>
+<li>One page per paired device. Round buttons at the top switch between them when there is more than one.</li>
+<li>A device that is off shows its photo faded and a Connect button.</li>
+<li>Photo, name and battery sit at the top of a connected device&#39;s page.</li>
+<li>Noise control is a row of round buttons with the level as a bar underneath.</li>
+<li>Nothing devices get tiles for Bass Enhancement, Equalizer, Controls, Device settings and About. They open inside the same window.</li>
+<li>Other brands keep BudsLink&#39;s own settings window, in the new colours.</li>
+<li>Dark Mode in the app menu forces light or dark. Accent Color on System Default gives black and white; a picked colour replaces it.</li>
+</ul>
+      </div>
+    </section>
+
+    <section class="row" id="install">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M1.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>Install</h2>
+      </header>
+      <div class="row__main prose">
+<p>Needs the BudsLink Flatpak, <code>bash</code> and <code>rsync</code>.</p>
+<pre data-lang="sh"><code>./install.sh</code></pre>
+<p>Copies <code>overlay/</code> into BudsLink&#39;s data folder, sets one Flatpak override so the app reads its interface files from there first, and restarts BudsLink. Nothing inside the Flatpak is changed.</p>
+<pre data-lang="sh"><code>./uninstall.sh</code></pre>
+<p>Removes the override and the copied files. BudsLink is back to stock.</p>
+      </div>
+    </section>
+
+    <section class="row" id="demo">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M1.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>Demo</h2>
+      </header>
+      <div class="row__main prose">
+<pre data-lang="sh"><code>tools/demo.sh multi</code></pre>
+<p>Opens a copy of the app with made-up devices. It runs beside the real BudsLink, talks to no Bluetooth device and saves nothing.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>nothing</code></td>
+<td>One Nothing Headphone (1), connected. The default.</td>
+</tr>
+<tr>
+<td><code>multi</code></td>
+<td>Three devices, one of them off</td>
+</tr>
+<tr>
+<td><code>apple</code></td>
+<td>AirPods Max and AirPods Pro</td>
+</tr>
+<tr>
+<td><code>off</code></td>
+<td>The headphone, not connected</td>
+</tr>
+<tr>
+<td><code>waiting</code></td>
+<td>The headphone, connected but not reporting yet</td>
+</tr>
+<tr>
+<td><code>empty</code></td>
+<td>No paired devices</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </section>
+
+    <section class="row" id="screenshots">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M1.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>Screenshots</h2>
+      </header>
+      <div class="row__main prose">
+<pre data-lang="sh"><code>tools/shot.sh screenshots/home-dark.png nothing &quot;&quot; dark 384x940
+DEMO_SET='{&quot;eq-preset&quot;:5}' \
+    tools/shot.sh screenshots/equalizer-light.png nothing equalizer light 384x940</code></pre>
+<p>Draws the demo on a hidden KWin display and saves the window as a PNG. The pictures under Pages were made this way. Run it without arguments for the list of variants, pages and options.</p>
+      </div>
+    </section>
+
+    <section class="row" id="how-it-works">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M1.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>How it works</h2>
+      </header>
+      <div class="row__main prose">
+<p>GLib can replace an app&#39;s bundled resources with files from a folder (<code>G_RESOURCE_OVERLAYS</code>). <code>install.sh</code> points BudsLink at a copy of <code>overlay/</code>, so every file there is loaded in place of the one in the Flatpak, and files that exist only there are added.</p>
+<pre><code>overlay/
+  stylesheet.css          imports the files in skin/css
+  js/app.js               BudsLink's file with the window rebuilt
+  js/lib/themeManager.js  BudsLink's file; hands the accent to the stylesheet
+  js/skin/                the new interface
+    nothing/              tiles and pages for Nothing devices
+    demo/                 demo devices and the screenshot hook
+  skin/css/               palette, type, window, devices, equalizer, stock widgets
+  skin/photos/            product photos
+  skin/fonts/             Roboto Serif
+  skin/icons/             six extra icons
+assets-src/               the photos as downloaded
+screenshots/              pictures used on this page
+tools/                    cutout.py, demo.sh, shot.sh</code></pre>
+<p>The settings pages for Nothing devices write to the same saved entry (<code>nothing-buds-list</code>) that BudsLink&#39;s device code watches. BudsLink&#39;s own code still does the talking to the headphones.</p>
+      </div>
+    </section>
+
+    <section class="row" id="adding-a-photo">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M1.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>Adding a photo</h2>
+      </header>
+      <div class="row__main prose">
+<p>Needs Python 3 with Pillow, NumPy and SciPy.</p>
+<pre data-lang="sh"><code>tools/cutout.py source.jpg overlay/skin/photos/name.png \
+    --backdrop 255 --frame 0 --tol 3 --shrink 1 --size 900</code></pre>
+<p>Cuts the product out of a plain backdrop. Then add an entry to <code>PHOTOS</code> in <code>overlay/js/skin/photos.js</code> and run <code>./install.sh</code>. A source that is already transparent only needs <code>--trim-only</code>.</p>
+<p>The three photos here were made with:</p>
+<pre data-lang="sh"><code>ffmpeg -i assets-src/headphone1-source.avif headphone1.png
+tools/cutout.py headphone1.png overlay/skin/photos/headphone1.png \
+    --backdrop 239 --frame 50 --tol 5 --shrink 2 --size 1100
+tools/cutout.py assets-src/airpods-max-source.jpg overlay/skin/photos/airpods-max.png \
+    --backdrop 255 --frame 0 --tol 3 --shrink 1 --size 900
+tools/cutout.py assets-src/airpods-pro-source.png overlay/skin/photos/airpods-pro.png \
+    --trim-only --size 900</code></pre>
+      </div>
+    </section>
+
+    <section class="row" id="notes">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M1.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>Notes</h2>
+      </header>
+      <div class="row__main prose">
+<ul>
+<li>A BudsLink update from Flathub replaces the stock files but not these. If the window looks wrong after an update, run <code>./uninstall.sh</code>.</li>
+<li>The connected pages have been checked with the demo&#39;s data, not yet with the headphones switched on.</li>
+<li>The Controls page matches a saved control by its button as well as its gesture. BudsLink&#39;s own window matches by gesture only, so on Headphone (1) the roller&#39;s press-and-hold and the button&#39;s press-and-hold edit the same entry there.</li>
+<li>Photos are drawn with Cairo&#39;s best filter at the display&#39;s own pixel size, so they stay sharp at 100 % scale.</li>
+</ul>
+      </div>
+    </section>
+
+    <section class="row" id="license">
+      <header class="row__side">
+        <svg class="dots" viewBox="0 0 11 7" width="44" height="28" aria-hidden="true"><path d="M1.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M0.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M4.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M1.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M2.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M3.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 0.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 1.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M6.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 2.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 3.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M10.10 4.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M9.10 5.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M7.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0M8.10 6.5a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0-0.8 0"/></svg>
+        <h2>License</h2>
+      </header>
+      <div class="row__main prose">
+<p>GPL-3.0-or-later, the same as BudsLink, because <code>overlay/js/app.js</code> and <code>overlay/js/lib/themeManager.js</code> are modified BudsLink files. Roboto Serif is under the SIL Open Font License (<code>overlay/skin/fonts/RobotoSerif-OFL.txt</code>). The product photos belong to Nothing and Apple.</p>
+      </div>
+    </section>
+
+</main>
+
+<footer class="foot">
+  <div class="doc foot__inner">
+    <span>© 2026 Hans Gamlien</span>
+    <span class="foot__social" id="foot-social"><a class="sicon" href="https://github.com/hansdevs" target="_blank" rel="noopener" aria-label="GitHub"><svg class="sicon__svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.37.5 0 5.78 0 12.29c0 5.21 3.44 9.63 8.2 11.19.6.11.82-.25.82-.56 0-.28-.01-1.02-.02-2-3.34.71-4.04-1.58-4.04-1.58-.55-1.38-1.34-1.75-1.34-1.75-1.09-.73.08-.72.08-.72 1.2.08 1.84 1.21 1.84 1.21 1.07 1.8 2.81 1.28 3.5.98.11-.76.42-1.28.76-1.58-2.67-.3-5.47-1.31-5.47-5.83 0-1.29.47-2.34 1.24-3.17-.12-.3-.54-1.52.12-3.16 0 0 1.01-.32 3.3 1.21a11.6 11.6 0 0 1 3-.4c1.02 0 2.05.13 3 .4 2.28-1.53 3.29-1.21 3.29-1.21.66 1.64.24 2.86.12 3.16.77.83 1.23 1.88 1.23 3.17 0 4.53-2.81 5.53-5.49 5.82.43.37.81 1.1.81 2.22 0 1.6-.01 2.9-.01 3.29 0 .31.21.68.83.56A12.02 12.02 0 0 0 24 12.29C24 5.78 18.63.5 12 .5z"/></svg></a><a class="sicon" href="https://www.linkedin.com/in/hans-gamlien-59ab1a265" target="_blank" rel="noopener" aria-label="LinkedIn"><svg class="sicon__svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a></span>
+    <span>Logan, Utah</span>
+  </div>
+</footer>
+
+</body>
+</html>

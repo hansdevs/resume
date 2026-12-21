@@ -97,7 +97,7 @@ function Hero() {
   const years = (D.projects || []).map((x) => x.year);
   const span = years.length ? Math.max(...years) - Math.min(...years) + 1 : 0;
 
-  const side = [p.role, p.education && p.education.school, p.education && ('Graduating ' + p.education.expected)].filter(Boolean);
+  const side = [p.role].concat(p.credentials || []).filter(Boolean);
   const stats = [
     { n: (D.projects || []).length, l: 'projects' },
     { n: (D.experience || []).length, l: 'roles' },
@@ -142,6 +142,55 @@ function Hero() {
   );
 }
 
+const SHOT_HOLD_MS = 4200;
+
+function ShotSwitch({ shots, alt }) {
+  const [at, setAt] = useState(0);
+  const [cycling, setCycling] = useState(!prefersReduced());
+
+  useEffect(() => {
+    if (!cycling) return;
+    const t = setInterval(() => setAt((n) => (n + 1) % shots.length), SHOT_HOLD_MS);
+    return () => clearInterval(t);
+  }, [cycling, shots.length]);
+
+  const pick = (n) => { setCycling(false); setAt(n); };
+
+  return (
+    <div className="pv__swap">
+      <div
+        className="pv__media pv__media--shot pv__stack"
+        onClick={() => pick((at + 1) % shots.length)}
+      >
+        {shots.map((s, i) => (
+          <img
+            key={s.src}
+            className={i === at ? 'is-on' : ''}
+            src={s.src}
+            alt={i === at ? s.alt || alt : ''}
+            aria-hidden={i === at ? undefined : true}
+          />
+        ))}
+      </div>
+      <div className="pv__modes">
+        {shots.map((s, i) => (
+          <button
+            key={s.src}
+            type="button"
+            className={'pv__mode' + (i === at ? ' is-on' : '')}
+            aria-pressed={i === at}
+            onClick={() => pick(i)}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const PAGE_SIZE = 8;
+
 function Projects() {
   const all = (window.PORTFOLIO && window.PORTFOLIO.projects) || [];
   const years = [];
@@ -150,6 +199,7 @@ function Projects() {
 
   const [filter, setFilter] = useState('all');
   const [active, setActive] = useState(0);
+  const [page, setPage] = useState(0);
 
   const match = (p) =>
     filter === 'all' ? true
@@ -158,8 +208,13 @@ function Projects() {
       : String(p.year) === filter;
 
   const list = all.filter(match);
+  const pages = Math.ceil(list.length / PAGE_SIZE);
+  const first = page * PAGE_SIZE;
+  const rows = list.slice(first, first + PAGE_SIZE);
   const sel = list[Math.min(active, Math.max(0, list.length - 1))];
   const chips = ['all', 'current', 'past'].concat(years.map(String));
+  const two = (n) => String(n).padStart(2, '0');
+  const turn = (n) => { setPage(n); setActive(n * PAGE_SIZE); };
 
   return (
     <div className="prj">
@@ -169,7 +224,7 @@ function Projects() {
             key={f}
             type="button"
             className={'filt' + (f === filter ? ' is-on' : '')}
-            onClick={() => { setFilter(f); setActive(0); }}
+            onClick={() => { setFilter(f); setActive(0); setPage(0); }}
           >
             {f}
           </button>
@@ -177,25 +232,74 @@ function Projects() {
       </div>
 
       <div className="prj__grid">
-        <ol className="prj__list">
-          {list.map((p, i) => (
-            <li key={p.slug}>
-              <button
-                type="button"
-                className={'prow' + (i === active ? ' is-on' : '')}
-                onClick={() => setActive(i)}
-              >
-                <span className="prow__n">{String(i + 1).padStart(2, '0')}</span>
-                <span className="prow__name">{p.name}</span>
-                <span className={'prow__cat' + (p.catAccent ? ' prow__cat--hot' : '')}>
-                  {p.catIcon ? <CatEmblem kind={p.catIcon} /> : null}
-                  {p.category}
-                </span>
-                <span className="prow__yr">{p.year}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
+        <div className="prj__col">
+          <ol className="prj__list">
+            {rows.map((p, i) => (
+              <li key={p.slug}>
+                <button
+                  type="button"
+                  className={'prow' + (first + i === active ? ' is-on' : '') + (i === rows.length - 1 ? ' prow--end' : '')}
+                  onClick={() => setActive(first + i)}
+                >
+                  <span className="prow__n">{two(first + i + 1)}</span>
+                  <span className="prow__name">{p.name}</span>
+                  <span className={'prow__cat' + (p.catAccent ? ' prow__cat--hot' : '')}>
+                    {p.catIcon ? <CatEmblem kind={p.catIcon} /> : null}
+                    {p.category}
+                  </span>
+                  <span className="prow__yr">{p.year}</span>
+                </button>
+              </li>
+            ))}
+            {pages > 1
+              ? Array.from({ length: PAGE_SIZE - rows.length }, (_, i) => (
+                  <li key={'pad-' + i} className="prj__pad" aria-hidden="true">
+                    <button type="button" className="prow" disabled tabIndex={-1}>
+                      <span className="prow__name">&nbsp;</span>
+                    </button>
+                  </li>
+                ))
+              : null}
+          </ol>
+
+          {pages > 1 ? (
+            <nav className="pgr" aria-label="Project pages">
+              <span className="pgr__range">
+                {two(first + 1)}&ndash;{two(first + rows.length)} of {list.length}
+              </span>
+              <span className="pgr__nav">
+                <button
+                  type="button"
+                  className={'pgr__b' + (page === 0 ? ' is-off' : '')}
+                  disabled={page === 0}
+                  onClick={() => turn(page - 1)}
+                >
+                  Prev
+                </button>
+                {Array.from({ length: pages }, (_, n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    className={'pgr__b pgr__b--n' + (n === page ? ' is-on' : '')}
+                    aria-label={'Page ' + (n + 1)}
+                    aria-current={n === page ? 'page' : undefined}
+                    onClick={() => turn(n)}
+                  >
+                    {n + 1}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className={'pgr__b' + (page === pages - 1 ? ' is-off' : '')}
+                  disabled={page === pages - 1}
+                  onClick={() => turn(page + 1)}
+                >
+                  Next
+                </button>
+              </span>
+            </nav>
+          ) : null}
+        </div>
 
         <aside className="prj__view">
           <AnimatePresence mode="wait">
@@ -207,7 +311,9 @@ function Projects() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
               >
-                {sel.img ? (
+                {sel.shots && sel.shots.length > 1 ? (
+                  <ShotSwitch shots={sel.shots} alt={sel.alt || sel.name} />
+                ) : sel.img ? (
                   <div className={'pv__media' + (sel.logoArt ? ' pv__media--logo' : ' pv__media--shot')}>
                     <img src={sel.img} alt={sel.alt || sel.name} loading="lazy" />
                   </div>
@@ -346,7 +452,10 @@ function Contact() {
   const [state, setState] = useState('idle');
   const [note, setNote] = useState('');
 
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const set = (k) => (e) => {
+    setForm({ ...form, [k]: e.target.value });
+    if (state === 'sent' || state === 'error') setState('idle');
+  };
   const ready = form.name.trim() && form.email.trim() && form.message.trim();
 
   async function submit(e) {

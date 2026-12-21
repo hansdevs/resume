@@ -19,7 +19,6 @@ async function loadMovies(page=1) {
         res = await moviePopular(page);
     }
 
-    // Filter out adult results
     const safeMovies = res.results.filter(m => !m.adult);
 
     movieResults.innerHTML = "";
