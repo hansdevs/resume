@@ -163,7 +163,7 @@ window.PORTFOLIO = {
       year: 2026,
       status: "building",
       org: "Cloudflare Worker · Windows Agent",
-      date: "Dec 2026 – Present",
+      date: "Oct 2026 – Present",
       blurb:
         "Two game servers in my basement that I only ever see through remote desktop. A small Windows agent runs every five minutes, reads the machine, and exits. A Cloudflare Worker stores each check-in, sends one email at the end of the day with an hour-by-hour log, and emails right away if a machine overheats or a server goes down. No dashboard and nothing to log in to.",
       tech: ["C#", ".NET 10", "Cloudflare Workers", "D1", "Resend", "PowerShell"],
@@ -202,7 +202,7 @@ window.PORTFOLIO = {
       year: 2026,
       status: "experimental",
       org: "Native macOS App · Concept",
-      date: "2026",
+      date: "May 2026 – Jun 2026",
       blurb:
         "A native macOS app that brings a team of AI coding agents together in one virtual office: Claude Code, any OpenAI-compatible API, or local models. You assign tasks and watch the agents plan, work, and hand off to each other from their desks, with logs and cost in plain view. For now it stays a concept. The prototype runs, but I do not have the time to commit to taking it further.",
       tech: ["Electron", "React", "TypeScript", "Three.js", "macOS"],
